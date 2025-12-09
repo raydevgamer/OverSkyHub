@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyHub Ultra Full Premium</title>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Helvetica Neue',sans-serif;}
+body,html{height:100%;background:#0c0c0f;color:#fff;}
+.container{width:360px;margin:50px auto;padding:25px;border-radius:25px;background: rgba(30,30,40,0.6);backdrop-filter: blur(20px);box-shadow:0 10px 40px rgba(0,0,0,0.6);position:relative;opacity:0;transform:translateY(20px);transition:0.6s;}
+.show{opacity:1;transform:translateY(0);}
+h1{margin-bottom:20px;text-align:center;}
+input, button{width:100%;padding:12px;margin:10px 0;border:none;border-radius:15px;font-size:15px;transition:0.3s;}
+input{background: rgba(255,255,255,0.08); color:#f0f0f0;}
+button{background: rgba(255,255,255,0.12); color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 15px rgba(0,0,0,0.3);}
+button:hover{background: rgba(255,255,255,0.25); transform:scale(1.03);box-shadow:0 6px 20px rgba(0,0,0,0.5);}
+.hidden{display:none;}
+.loader{display:flex;justify-content:center;align-items:center;gap:5px;margin-top:20px;}
+.dot{width:12px;height:12px;background:#fff;border-radius:50%;animation:spin 1.2s linear infinite;}
+@keyframes spin{0%{opacity:1;transform:scale(1);}50%{opacity:.3;transform:scale(.5);}100%{opacity:1;transform:scale(1);}}
+.dot:nth-child(2){animation-delay:.1s;}.dot:nth-child(3){animation-delay:.2s;}
+.dot:nth-child(4){animation-delay:.3s;}.dot:nth-child(5){animation-delay:.4s;}
+.dot:nth-child(6){animation-delay:.5s;}.dot:nth-child(7){animation-delay:.6s;}
+.dot:nth-child(8){animation-delay:.7s;}.dot:nth-child(9){animation-delay:.8s;}
+.dot:nth-child(10){animation-delay:.9s;}.dot:nth-child(11){animation-delay:1s;}
+.dot:nth-child(12){animation-delay:1.1s;}
+button img{width:26px;height:26px;border-radius:5px;}
+p.footer{margin-top:20px;font-size:12px;color:rgba(255,255,255,0.6);}
+.fade-slide-enter{opacity:0;transform:translateY(20px);}
+.fade-slide-enter.show{opacity:1;transform:translateY(0);}
+.top-right{position:absolute;top:15px;right:15px;font-size:28px;cursor:pointer;}
+.menu{position:absolute;top:50px;right:15px;background: rgba(50,50,60,0.8);border-radius:15px;display:none;flex-direction:column;overflow:hidden;backdrop-filter:blur(15px);}
+.menu button{border:none;background:none;color:#fff;text-align:left;padding:10px 20px;cursor:pointer;width:100%;}
+.menu button:hover{background: rgba(255,255,255,0.2);}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:none;justify-content:center;align-items:center;z-index:1000;}
+.modal .content{background:#1e1e28;padding:25px;border-radius:20px;width:300px;text-align:center;}
+.modal input{width:100%;padding:10px;margin:10px 0;border-radius:10px;border:none;background: rgba(255,255,255,0.08);color:#fff;}
+.modal button{padding:10px 20px;margin-top:10px;border:none;border-radius:10px;background:rgba(255,255,255,0.12);color:#fff;cursor:pointer;}
+#offlineNotice,#onlineNotice{position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:15px 25px;border-radius:15px;font-weight:bold;display:none;z-index:9999;backdrop-filter:blur(10px);}
+#offlineNotice{background: rgba(255,0,0,0.85);color:#fff;}
+#onlineNotice{background: rgba(0,255,0,0.85);color:#000;}
+#onlineNotice button{margin-left:10px;padding:5px 10px;border:none;border-radius:10px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<!-- Notifikasi -->
+<div id="offlineNotice">Tidak ada Akses. Tunggu sampai normal.</div>
+<div id="onlineNotice">Koneksi kembali normal! <button onclick="document.getElementById('onlineNotice').style.display='none';">OK</button></div>
+
+<!-- reCAPTCHA -->
+<div class="container show" id="captchaScreen">
+  <h1>SkyHub Ultra Premium</h1>
+  <p>Verifikasi bahwa kamu bukan bot</p>
+  <div class="g-recaptcha" data-sitekey="6LfSwSMsAAAAABUKak0Zfnk5oS_3pL7268DsirM2"></div>
+  <button onclick="verifyCaptcha()">Lanjut</button>
+</div>
+
+<!-- Auth -->
+<div class="container hidden fade-slide-enter" id="auth">
+  <h1>Mendapatkan Akses Key System</h1>
+  <button onclick="showLogin()">Login</button>
+  <button onclick="showRegister()">Buat Akun</button>
+</div>
+
+<!-- Login -->
+<div class="container hidden fade-slide-enter" id="login">
+  <h1>Login</h1>
+  <input type="text" id="loginUser" placeholder="Nama pengguna">
+  <input type="password" id="loginPass" placeholder="Kata sandi">
+  <button onclick="login()">Masuk</button>
+  <button onclick="backToAuth()">Kembali</button>
+</div>
+
+<!-- Register -->
+<div class="container hidden fade-slide-enter" id="register">
+  <h1>Buat Akun</h1>
+  <input type="text" id="regName" placeholder="Nama pengguna">
+  <input type="password" id="regPass" placeholder="Kata sandi">
+  <input type="date" id="regDate">
+  <button onclick="register()">Daftar</button>
+  <button onclick="backToAuth()">Kembali</button>
+</div>
+
+<!-- Loading -->
+<div class="container hidden fade-slide-enter" id="loading">
+  <h1>Memverifikasi...</h1>
+  <div class="loader">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+</div>
+
+<!-- Home + Dashboard 3 titik -->
+<div class="container hidden fade-slide-enter" id="home">
+  <div class="top-right" onclick="toggleMenu()">⋮</div>
+  <div class="menu" id="menu">
+    <button onclick="openSettings()">Pengaturan</button>
+    <button onclick="openSaldo()">Saldo</button>
+    <button onclick="openConfig()">Config</button>
+  </div>
+  <h1>Selamat Datang, <span id="userName"></span></h1>
+  <button onclick="openKey()">Key System</button>
+  <button onclick="openLoot()"><img src="https://media.licdn.com/dms/image/v2/D4D0BAQFC2ErrY3XtXw/company-logo_200_200/company-logo_200_200/0/1684408131437/lootlabsgg_logo?e=2147483647&v=beta&t=kO3BbH2OnfQqlSm8hd1K1IhD4cJlEQgCWWDjM4DwLpE" alt="LootLabs">LootLabs</button>
+  <button onclick="openLinkversite()"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6ScZi4dGARP29-SZEHLb0McQla9DB9vsjQouU0Jrv8Q&s=10" alt="Linkversite">Linkversite [Beta]</button>
+  <button onclick="openUpgrade()">Upgrade Akun</button>
+  <button onclick="openReport()">Report Pengguna</button>
+  <button onclick="deleteAccount()">Hapus Akun</button>
+  <button onclick="logout()">Log Out</button>
+  <p class="footer">© Copyright 2026</p>
+</div>
+
+<!-- Upgrade -->
+<div class="container hidden fade-slide-enter" id="upgrade">
+  <h1>Upgrade Akun</h1>
+  <label>Free - Gratis <input type="checkbox"></label><br>
+  <label>High - Rp10.000 (Anti-Lag) <input type="checkbox"></label><br>
+  <label>Quality - Rp50.000 (Ganti Username) <input type="checkbox"></label><br>
+  <label>Pro Quality Max - Rp100.000 (Semua Fitur + Proxy) <input type="checkbox"></label><br>
+  <button onclick="backHome()">Kembali</button>
+</div>
+
+<!-- Report -->
+<div class="container hidden fade-slide-enter" id="report">
+  <h1>Report Pengguna</h1>
+  <button onclick="banUser('kasar')">Kata Kasar</button>
+  <button onclick="banUser('bully')">Bully</button>
+  <button onclick="banUser('lain')">Lainnya</button>
+  <p id="reportResult"></p>
+  <button onclick="backHome()">Kembali</button>
+</div>
+
+<!-- Modal Pengaturan -->
+<div class="modal" id="settingsModal">
+  <div class="content">
+    <h2>Pengaturan Akun</h2>
+    <input type="text" id="newName" placeholder="Ganti Nama Akun">
+    <input type="text" id="infoPribadi" placeholder="Informasi Pribadi">
+    <button onclick="saveSettings()">Simpan</button>
+    <button onclick="closeModal('settingsModal')">Tutup</button>
+  </div>
+</div>
+
+<!-- Modal Saldo -->
+<div class="modal" id="saldoModal">
+  <div class="content">
+    <h2>Saldo Anda: <span id="saldoValue">0</span></h2>
+    <button onclick="topUp(15000)">Bayar 15.000 → Isi 60</button>
+    <button onclick="topUp(60000)">Bayar 60.000 → Isi 450</button>
+    <button onclick="topUp(500000)">Bayar 500.000 → Isi 1000</button>
+    <button onclick="topUp(9000000)">Bayar 9.000.000 → Isi 80.000.000</button>
+    <button onclick="closeModal('saldoModal')">Tutup</button>
+  </div>
+</div>
+
+<!-- Modal Config -->
+<div class="modal" id="configModal">
+  <div class="content">
+    <h2>Generate API</h2>
+    <button onclick="generateApi()">Generate API</button>
+    <p id="apiValue"></p>
+    <button onclick="closeModal('configModal')">Tutup</button>
+  </div>
+</div>
+
+<script>
+// GUI Control
+function showContainer(id){
+  document.querySelectorAll('.container').forEach(c=>c.classList.add('hidden'));
+  const el=document.getElementById(id);
+  el.classList.remove('hidden');
+  setTimeout(()=>el.classList.add('show'),10);
+}
+
+// Auth / Login / Register
+function verifyCaptcha(){
+  var response = grecaptcha.getResponse();
+  if(response.length===0){alert("Centang reCAPTCHA");return;}
+  showContainer('auth');
+  document.getElementById('captchaScreen').classList.remove('show');
+}
+function showLogin(){showContainer('login');}
+function showRegister(){showContainer('register');}
+function backToAuth(){showContainer('auth');}
+
+function register(){
+  const name=document.getElementById('regName').value.trim();
+  const pass=document.getElementById('regPass').value.trim();
+  const date=document.getElementById('regDate').value;
+  if(!name||!pass||!date){alert("Isi semua kolom!");return;}
+  localStorage.setItem('user',JSON.stringify({name,pass,date}));
+  alert("Akun berhasil dibuat!");
+  backToAuth();
+}
+
+function login(){
+  const name=document.getElementById('loginUser').value.trim();
+  const pass=document.getElementById('loginPass').value.trim();
+  const user=JSON.parse(localStorage.getItem('user'));
+  if(!user||user.name!==name||user.pass!==pass){alert("Akun tidak valid!");return;}
+  showContainer('loading');
+  setTimeout(()=>{
+    showContainer('home');
+    document.getElementById('userName').innerText=name;
+  },3000);
+}
+
+function logout(){alert("Anda keluar.");showContainer('auth');}
+function deleteAccount(){if(confirm("Apakah anda yakin ingin menghapus akun?")){localStorage.removeItem('user');alert("Akun dihapus.");logout();}}
+function openKey(){alert("Fitur Key System sedang dikembangkan.");}
+function openLoot(){window.open("https://lootdest.com/s?C0aWVJ01&did=9","_blank");}
+function openLinkversite(){window.open("https://direct-link.net/1458103/He3hA7Lz6cNn","_blank");}
+function openUpgrade(){showContainer('upgrade');}
+function openReport(){showContainer('report');}
+function backHome(){showContainer('home');}
+function banUser(reason){localStorage.setItem('ban',Date.now());document.getElementById('reportResult').innerText="Pengguna di-ban 1 hari karena: "+reason;setTimeout(()=>{localStorage.removeItem('ban');},86400000);}
+
+// Auto login
+window.onload=function(){const user=JSON.parse(localStorage.getItem('user'));if(user){document.getElementById('captchaScreen').classList.remove('show');showContainer('home');document.getElementById('userName').innerText=user.name;}}
+
+// 3-titik menu
+function toggleMenu(){
+  const m = document.getElementById('menu');
+  m.style.display = m.style.display==='flex'?'none':'flex';
+}
+
+// Modal Controls
+function openSettings(){document.getElementById('settingsModal').style.display='flex';}
+function openSaldo(){document.getElementById('saldoModal').style.display='flex';}
+function openConfig(){document.getElementById('configModal').style.display='flex';}
+function closeModal(id){document.getElementById(id).style.display='none';}
+
+// Settings
+function saveSettings(){
+  const newName = document.getElementById('newName').value.trim();
+  const info = document.getElementById('infoPribadi').value.trim();
+  if(newName) document.getElementById('userName').innerText = newName;
+  alert('Pengaturan tersimpan!\nInfo Pribadi: '+info);
+  closeModal('settingsModal');
+}
+
+// Saldo
+let saldo = 0;
+function topUp(amount){
+  switch(amount){
+    case 15000: saldo = 60; break;
+    case 60000: saldo = 450; break;
+    case 500000: saldo = 1000; break;
+    case 9000000: saldo = 80000000; break;
+  }
+  document.getElementById('saldoValue').innerText = saldo;
+}
+
+// Config API
+function generateApi(){
+  const api = 'API-'+Math.random().toString(36).substring(2,12).toUpperCase();
+  document.getElementById('apiValue').innerText = api;
+}
+
+// Cek koneksi online/offline
+let wasOffline = false;
+function checkConnection(){
+  fetch("https://raydevgamer.github.io/SkyHubID/", {method:'HEAD', cache:'no-cache'})
+  .then(response=>{
+    document.getElementById('offlineNotice').style.display='none';
+    if(wasOffline){
+      document.getElementById('onlineNotice').style.display='block';
+      wasOffline = false;
+    }
+  })
+  .catch(err=>{
+    document.getElementById('offlineNotice').style.display='block';
+    wasOffline = true;
+  });
+}
+setInterval(checkConnection,5000);
+window.addEventListener('load', checkConnection);
+window.addEventListener('offline', ()=>{document.getElementById('offlineNotice').style.display='block'; wasOffline=true;});
+window.addEventListener('online', checkConnection);
+</script>
+</body>
+</html>
